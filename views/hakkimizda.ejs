@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakkımızda | MAKU ROTA</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Özel Font Ekleme (Google Fonts'tan Poppins fontu) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 scroll-smooth flex flex-col min-h-screen">
+
+    <%- include('partials/navbar') %>
+
+    <!-- 2. KARŞILAMA ALANI (Hero Section) -->
+    <section
+        class="relative bg-blue-900 text-white flex items-center justify-center h-[300px] md:h-[400px] bg-cover bg-center"
+        style="background-image: url('/assets/foto6.jpg');">
+        <!-- Resmi koyulaştıran filtre -->
+        <div class="absolute inset-0 bg-blue-900 bg-opacity-70"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-10">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 leading-tight text-white drop-shadow-md">Biz Kimiz?</h1>
+            <p class="text-lg md:text-xl text-blue-100 font-light drop-shadow-md">"Anılar dört duvar arasına sığmaz..."
+                sloganıyla yola çıktık.</p>
+        </div>
+    </section>
+
+    <!-- 3. İÇERİK BÖLÜMÜ -->
+    <main class="container mx-auto px-4 py-16 flex-grow">
+        <div class="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100">
+
+            <div class="flex flex-col md:flex-row gap-10 items-center mb-12">
+                <div class="md:w-1/2">
+                    <img src="/assets/rota1.png" alt="Maku Rota Ekibi" class="rounded-2xl shadow-md w-full object-cover">
+                </div>
+                <div class="md:w-1/2">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">MAKU ROTA'ya HoşGeldiniz</h2>
+                    <p class="text-gray-600 leading-relaxed mb-4 text-lg">
+                        Burdur Bucak’ta öğrenciysen, bir noktadan sonra “Bugün yine hangi kafeye gitsek?” sorusunun
+                        hayatının ana gündemi haline geldiğini çok iyi biliyoruz. İşte tam da bu yüzden bu oluşumu
+                        kurduk. Çünkü hayat, aynı masada üçüncü çayı söylemekten biraz daha fazlası olmalı.
+
+                        Biz, sadece kafelerde vakit geçirmek yerine yeni yerler keşfetmek, farklı deneyimler yaşamak ve
+                        “Bucak’ta yapılacak bir şey yok” cümlesini tarihe gömmek isteyen bir grup insanız. Küçük bir
+                        yerde yaşıyor olabiliriz ama eğlenmek, gezmek ve sosyalleşmek için büyük planlarımız var.
+
+                        Amacımız; çevredeki keşfedilecek doğal ve kültürel noktaları birlikte deneyimlemek, spontane
+                        kaçamaklar yapmak ve “iyi ki gelmişim” dedirten anılar biriktirmek. Aynı zamanda yakın
+                        şehirlerde düzenlenen konser, festival ve etkinlikleri kaçırmamak için birlikte hareket ediyor,
+                        ulaşımı dert olmaktan çıkarıyoruz. Çünkü biliyoruz ki en iyi konserler, son anda “geliyorum”
+                        diyenlerle daha eğlenceli oluyor.
+
+                        Bu oluşumda yeni insanlarla tanışır, birlikte yola çıkmanın keyfini yaşar ve bazen
+                        plansızlığın en iyi plan olduğunu keşfedersin.
+                        Kısacası, burada amaç basit: Daha az “sıkıldım”, daha çok “iyi ki yapmışız!” demek.
+
+                        Eğer sen de “Bucak’ta hayat bu kadarla sınırlı olamaz” diyorsan, doğru yerdesin. Çünkü bizce
+                        mesele nerede olduğun değil, kiminle ve nasıl yaşadığın. 🚀
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center mt-12 border-t border-gray-100 pt-12">
+                <div class="p-4">
+                    <div class="text-blue-600 text-5xl mb-4">🌍</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Geniş Rotalar</h3>
+                    <p class="text-gray-500 text-sm">Akdeniz'in masmavi koylarından Balkanların tarihi sokaklarına kadar
+                        birbirinden eşsiz turlar.</p>
+                </div>
+                <div class="p-4">
+                    <div class="text-blue-600 text-5xl mb-4">🤝</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Güven & Kalite</h3>
+                    <p class="text-gray-500 text-sm">Gidişten dönüşe kadar her an yanınızda olan uzman rehberler ve
+                        konforlu ulaşım imkanları.</p>
+                </div>
+                <div class="p-4">
+                    <div class="text-blue-600 text-5xl mb-4">⭐</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Misafir Memnuniyeti</h3>
+                    <p class="text-gray-500 text-sm">En uygun fiyat garantisi ve size özel sunduğumuz kampanyalar ile
+                        bütçe dostu seyahat deneyimi.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 4. FOOTER (Alt Bilgi) -->
+    <%- include('partials/footer') %>
+
+
+</body>
+
+</html>

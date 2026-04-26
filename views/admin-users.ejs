@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı Yönetimi | MAKU ROTA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto px-4 py-8">
+        <%- include('partials/admin-header', { activeTab: 'kullanicilar', pageSubtitle: 'Kullanıcıları görüntüleyin, rütbelerini ve puanlarını yönetin.' }) %>
+
+        <!-- Kullanıcılar Tablosu -->
+        <div class="bg-white rounded-xl shadow-md overflow-x-auto max-w-full">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">İsim</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">E-posta</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Kayıt Tarihi</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Yetki</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Puan & Durum</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Ödüller (Kuponlar)</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Onaylı Turlar</th>
+                        <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Aksiyonlar</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <% kullanicilar.forEach(function(user) { %>
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-bold text-gray-900"><%= user.isim %></div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            <%= user.email %>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <%= user.kayitTarihi.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <% const userRutbe = getRutbe(user.puan || 0); %>
+                            <div class="<%= userRutbe.bg %> <%= userRutbe.border %> border px-3 py-1 rounded-lg text-[10px] font-black <%= userRutbe.renk %> flex items-center justify-center gap-1 w-full max-w-[100px] shadow-sm">
+                                <span><%= userRutbe.emoji %></span>
+                                <span><%= userRutbe.isim %></span>
+                            </div>
+                        </td>
+                        <td class="px-2 py-3">
+                            <span class="px-2 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap">
+                                🌟 <%= user.gecerliPuan %> / <%= user.puan %>
+                            </span>
+                        </td>
+                        <td class="px-2 py-3">
+                            <% if(user.aktifKuponlar && user.aktifKuponlar.length > 0) { %>
+                                <div class="flex flex-wrap gap-1 max-w-[150px]">
+                                    <% user.aktifKuponlar.forEach(k => { %>
+                                        <div class="text-[9px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-100 font-bold">
+                                            <%= k.kod %>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <span class="text-gray-400 text-[9px] italic">Yok</span>
+                            <% } %>
+                        </td>
+                        <td class="px-2 py-3">
+                            <% if(user.onayliRezervasyonlar && user.onayliRezervasyonlar.length > 0) { %>
+                                <div class="flex flex-wrap gap-1 max-w-[150px]">
+                                    <% user.onayliRezervasyonlar.forEach(rez => { %>
+                                        <div title="<%= rez.tur ? rez.tur.baslik : '' %>" class="text-[9px] bg-green-50 text-green-700 px-1.5 py-0.5 rounded border border-green-100 font-bold truncate max-w-[70px]">
+                                            ✅ <%= rez.tur ? rez.tur.baslik : 'Tur' %>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <span class="text-gray-400 text-[9px] italic">Yok</span>
+                            <% } %>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium flex gap-3 justify-center items-center">
+                            
+                            <!-- Puan Ekle / Çıkar Formu -->
+                            <form action="/admin/kullanici-puan/<%= user._id %>" method="POST" class="flex gap-1">
+                                <input type="number" name="puan" placeholder="+ veya -" required class="w-16 px-2 py-1 border border-gray-300 rounded text-[10px] outline-none focus:border-indigo-500">
+                                <button type="submit" class="bg-indigo-600 text-white px-2 py-1 rounded text-[10px] font-bold hover:bg-indigo-700 transition">Ver</button>
+                            </form>
+
+                            <% if(user.role !== 'admin') { %>
+                            <form action="/admin/kullanici-sil/<%= user._id %>" method="POST" onsubmit="return confirm('Silmek istediğinizden emin misiniz?');">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-2 py-1 rounded transition font-bold text-[10px] uppercase border border-red-200">Sil</button>
+                            </form>
+                            <% } else { %>
+                                <span class="text-gray-400 text-[10px] italic">Korumalı</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }); %>
+                    <% if(kullanicilar.length === 0) { %>
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500">Kayıtlı kullanıcı bulunamadı.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>

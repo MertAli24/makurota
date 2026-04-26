@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= tur.baslik %> | MAKU ROTA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 scroll-smooth">
+
+    <%- include('partials/navbar') %>
+
+    <!-- 2. KARŞILAMA ALANI (Hero Section) -->
+    <section class="relative bg-blue-900 text-white flex items-center justify-center h-[400px] md:h-[500px] bg-cover bg-center" style="background-image: url('<%= tur.resimUrl %>');">
+        <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 leading-tight"><%= tur.baslik %></h1>
+            <p class="text-lg md:text-xl text-gray-200 font-light">
+                <%= tur.kisaAciklama %>
+            </p>
+        </div>
+    </section>
+
+    <!-- 3. İÇERİK BÖLÜMÜ -->
+    <main class="container mx-auto px-4 py-12 md:py-16">
+        <div class="flex flex-col lg:flex-row gap-12">
+
+            <!-- Sol Kısım (Tur Detayları) -->
+            <div class="lg:w-2/3">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Tur Programı</h2>
+
+                <div class="space-y-6 text-gray-600 leading-relaxed">
+                    <% if(tur.genelAciklama) { %>
+                        <p class="text-lg mb-8" style="white-space: pre-wrap;"><%= tur.genelAciklama %></p>
+                    <% } %>
+
+                    <!-- Dinamik Zaman Çizelgesi Adımları -->
+                    <% if(tur.program && tur.program.length > 0) { %>
+                        <% tur.program.forEach(function(adim) { %>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                            <h3 class="text-xl font-bold text-gray-800 mb-3 flex items-center gap-3">
+                                <% if(adim.saat) { %>
+                                    <span class="text-blue-500 text-sm font-black bg-blue-50 px-3 py-1 rounded inline-block"><%= adim.saat %></span> 
+                                <% } %>
+                                <%= adim.baslik %>
+                            </h3>
+                            <p style="white-space: pre-wrap;"><%= adim.icerik %></p>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 text-center italic text-gray-500">
+                            Bu tur için detaylı program bilgisi henüz girilmemiş.
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- Dahil Olanlar / Olmayanlar -->
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Fiyata Dahil Olanlar -->
+                    <div class="bg-green-50 p-6 md:p-8 rounded-2xl border border-green-100 h-full">
+                        <h4 class="text-lg font-bold text-green-800 mb-4 flex items-center gap-2">
+                            <span>✅</span> Fiyata Dahil Olanlar
+                        </h4>
+                        <ul class="space-y-3 text-green-700 text-sm font-medium">
+                            <% if(tur.dahilOlanlar && tur.dahilOlanlar.length > 0) { %>
+                                <% tur.dahilOlanlar.forEach(function(madde) { %>
+                                <li class="flex items-start gap-2">
+                                    <div class="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div> <%= madde %>
+                                </li>
+                                <% }); %>
+                            <% } else { %>
+                                <li class="italic font-normal">Belirtilmemiş</li>
+                            <% } %>
+                        </ul>
+                    </div>
+
+                    <!-- Fiyata Dahil Olmayanlar -->
+                    <div class="bg-red-50 p-6 md:p-8 rounded-2xl border border-red-100 h-full">
+                        <h4 class="text-lg font-bold text-red-800 mb-4 flex items-center gap-2">
+                            <span>❌</span> Fiyata Dahil Olmayanlar
+                        </h4>
+                        <ul class="space-y-3 text-red-700 text-sm font-medium">
+                            <% if(tur.dahilOlmayanlar && tur.dahilOlmayanlar.length > 0) { %>
+                                <% tur.dahilOlmayanlar.forEach(function(madde) { %>
+                                <li class="flex items-start gap-2">
+                                    <div class="w-1.5 h-1.5 bg-red-400 rounded-full mt-1.5 flex-shrink-0"></div> <%= madde %>
+                                </li>
+                                <% }); %>
+                            <% } else { %>
+                                <li class="italic font-normal">Belirtilmemiş</li>
+                            <% } %>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kısım (Rezervasyon & Fiyat / Yapışkan Alan) -->
+            <div class="lg:w-1/3">
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl sticky top-28 border border-gray-100">
+                    <% if(tur.cokSatan) { %>
+                        <span class="bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">🔥 Çok Satan</span>
+                    <% } %>
+
+                    <h3 class="text-2xl font-bold mt-2 mb-2 text-gray-800"><%= tur.baslik %></h3>
+                    <p class="text-gray-500 text-sm mb-6 flex items-center gap-2">
+                        <span class="font-bold text-blue-500">KONSEPT:</span> <%= tur.sureVeKonsept %>
+                    </p>
+
+                    <div class="text-4xl font-extrabold text-blue-600 mb-2">
+                        <%= tur.fiyat %> 
+                    </div>
+                    <p class="text-sm text-gray-400 mb-8 font-medium italic">Fiyatlar kişi başıdır.</p>
+
+                    <a href="/rezervasyon/<%= tur._id %>" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition shadow-lg flex items-center justify-center gap-2">
+                        Ön Rezervasyon (Yer Ayırt)
+                    </a>
+
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <p class="text-sm text-gray-500 text-center mb-4">Detaylı bilgi ve sorularınız için:</p>
+                        
+                        <!-- WhatsApp Yönlendirme -->
+                        <a href="https://wa.me/905348382644?text=Merhaba, <%= encodeURIComponent(tur.baslik) %> hakkında detaylı bilgi almak istiyorum."
+                            target="_blank"
+                            class="mb-3 w-full bg-green-500 text-white font-bold py-3 rounded-xl hover:bg-green-600 transition shadow-sm flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c-.003 1.396.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c.004-3.639 2.961-6.592 6.602-6.592 1.76 0 3.426.687 4.67 1.933a6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.602 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+                            </svg>
+                            WhatsApp'tan Sor
+                        </a>
+
+                        <!-- Telefonla Ara -->
+                        <a href="tel:+905348382644" class="flex items-center justify-center gap-2 text-gray-800 hover:text-blue-600 transition font-bold text-lg border border-gray-200 py-3 rounded-xl hover:bg-gray-50">
+                            <span class="text-2xl">📞</span> Aramak İçin Tıkla
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+
+</body>
+</html>

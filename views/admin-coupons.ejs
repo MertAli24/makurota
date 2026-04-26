@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kupon Yönetimi | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <%- include('partials/admin-header', { activeTab: 'kuponlar', pageSubtitle: 'İndirim kuponlarını yönetin, yeni kodlar tanımlayın veya silin.' }) %>
+
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
+            
+            <!-- Kupon Ekleme Formu -->
+            <div class="xl:col-span-1">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-6">
+                    <h3 class="text-lg font-bold mb-5 text-blue-900">✨ Yeni Kupon Oluştur</h3>
+                    <form action="/admin/kupon-ekle" method="POST" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Kupon Kodu</label>
+                            <input type="text" name="kod" placeholder="YAZ2026" required
+                                class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none uppercase font-black tracking-widest text-sm">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">İndirim Tipi</label>
+                            <select name="indirimTipi" class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                                <option value="tutar">Sabit Tutar (₺)</option>
+                                <option value="yuzde">Yüzde (%)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Miktar</label>
+                            <input type="number" name="miktar" placeholder="50" required
+                                class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Min. Sepet Tutarı (₺)</label>
+                            <input type="number" name="minSepetTutari" placeholder="0" value="0"
+                                class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition shadow-lg text-sm mt-2">
+                            Kuponu Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Kupon Listesi -->
+            <div class="xl:col-span-3">
+                <!-- Özet Sayaçlar -->
+                <%
+                    const aktifSayi = kuponlar.filter(k => k.aktif).length;
+                    const kullanilanSayi = kuponlar.filter(k => !k.aktif).length;
+                %>
+                <div class="flex gap-3 mb-4 flex-wrap">
+                    <div onclick="filterCoupons('all')" id="card-all"
+                        class="filter-card cursor-pointer bg-white rounded-xl px-5 py-3 shadow-sm border-2 border-blue-500 flex items-center gap-2 select-none transition hover:shadow-md">
+                        <span class="text-2xl font-black text-gray-800"><%= kuponlar.length %></span>
+                        <span class="text-xs text-gray-400 font-medium">Toplam</span>
+                    </div>
+                    <div onclick="filterCoupons('aktif')" id="card-aktif"
+                        class="filter-card cursor-pointer bg-green-50 rounded-xl px-5 py-3 shadow-sm border-2 border-transparent flex items-center gap-2 select-none transition hover:shadow-md hover:border-green-400">
+                        <span class="text-2xl font-black text-green-600"><%= aktifSayi %></span>
+                        <span class="text-xs text-green-500 font-medium">✅ Kullanılmadı</span>
+                    </div>
+                    <div onclick="filterCoupons('kullanildi')" id="card-kullanildi"
+                        class="filter-card cursor-pointer bg-red-50 rounded-xl px-5 py-3 shadow-sm border-2 border-transparent flex items-center gap-2 select-none transition hover:shadow-md hover:border-red-400">
+                        <span class="text-2xl font-black text-red-500"><%= kullanilanSayi %></span>
+                        <span class="text-xs text-red-400 font-medium">❌ Kullanıldı</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100">
+                            <thead class="bg-gray-50 border-b border-gray-100">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Kod</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">İndirim</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Min.</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Sahip</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Durum</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Sil</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <% kuponlar.forEach(function(k) { %>
+                                <tr class="hover:bg-gray-50 transition coupon-row" data-aktif="<%= k.aktif ? 'aktif' : 'kullanildi' %>">
+                                    <!-- Kod -->
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-col gap-0.5">
+                                            <span class="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded font-black text-xs tracking-wider border border-yellow-200 inline-block w-fit">
+                                                <%= k.kod %>
+                                            </span>
+                                            <% if(k.tekKullanimlik) { %>
+                                                <span class="text-[10px] text-purple-500 font-semibold">🎟 Puan ile alındı</span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                    <!-- İndirim -->
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        <span class="font-black text-green-600 text-sm">
+                                            <%= k.indirimTipi === 'yuzde' ? '%' + k.miktar : '₺' + k.miktar %>
+                                        </span>
+                                    </td>
+                                    <!-- Min Tutar -->
+                                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                                        ₺<%= k.minSepetTutari %>
+                                    </td>
+                                    <!-- Sahip -->
+                                    <td class="px-4 py-3">
+                                        <% if(k.sahip) { %>
+                                            <div class="text-sm font-bold text-gray-800 leading-tight"><%= k.sahip.isim %></div>
+                                            <div class="text-xs text-gray-400"><%= k.sahip.email %></div>
+                                        <% } else { %>
+                                            <span class="text-xs text-indigo-500 font-bold bg-indigo-50 px-2 py-0.5 rounded">🛡️ Admin</span>
+                                        <% } %>
+                                    </td>
+                                    <!-- Durum -->
+                                    <td class="px-4 py-3 whitespace-nowrap text-center">
+                                        <% if(k.aktif) { %>
+                                            <span class="px-2 py-1 inline-flex text-xs font-bold rounded-full bg-green-100 text-green-700">✅ Kullanılmadı</span>
+                                        <% } else { %>
+                                            <span class="px-2 py-1 inline-flex text-xs font-bold rounded-full bg-red-100 text-red-600">❌ Kullanıldı</span>
+                                        <% } %>
+                                    </td>
+                                    <!-- Sil -->
+                                    <td class="px-4 py-3 whitespace-nowrap text-center">
+                                        <form action="/admin/kupon-sil/<%= k._id %>" method="POST"
+                                            onsubmit="return confirm('Bu kuponu silmek istediğine emin misin?');">
+                                            <button type="submit"
+                                                class="bg-red-50 text-red-600 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-lg transition font-bold text-xs">
+                                                🗑 Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                                <% if(kuponlar.length === 0) { %>
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-12 text-center text-gray-400 italic">
+                                            Henüz tanımlı bir kupon kodu yok.
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+<script>
+    function filterCoupons(filter) {
+        // Kartların border'larını sıfırla
+        document.querySelectorAll('.filter-card').forEach(c => {
+            c.classList.remove('border-blue-500', 'border-green-400', 'border-red-400');
+            c.classList.add('border-transparent');
+        });
+
+        // Aktif kartı vurgula
+        const borderMap = { all: 'border-blue-500', aktif: 'border-green-400', kullanildi: 'border-red-400' };
+        const idMap = { all: 'card-all', aktif: 'card-aktif', kullanildi: 'card-kullanildi' };
+        const card = document.getElementById(idMap[filter]);
+        card.classList.remove('border-transparent');
+        card.classList.add(borderMap[filter]);
+
+        // Satırları filtrele
+        document.querySelectorAll('.coupon-row').forEach(row => {
+            if (filter === 'all' || row.dataset.aktif === filter) {
+                row.style.display = '';
+                row.style.opacity = (filter !== 'all' || row.dataset.aktif === 'aktif') ? '1' : (row.dataset.aktif === 'kullanildi' ? '0.6' : '1');
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>
+
+</html>

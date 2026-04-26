@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rezervasyon Başarılı | MAKU ROTA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 max-w-lg w-full text-center">
+        <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 animate-bounce">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h1 class="text-3xl font-black text-gray-800 mb-2">Rezervasyon Alındı!</h1>
+        <p class="text-gray-500 mb-8">Harika bir yolculuk sizi bekliyor. Talebiniz tarafımıza ulaştı.</p>
+
+        <div class="bg-gray-50 rounded-2xl p-6 text-left space-y-4 mb-8">
+            <div class="flex justify-between border-b border-gray-200 pb-3">
+                <span class="text-gray-500 text-sm">Tur:</span>
+                <span class="font-bold text-gray-800"><%= tur.baslik %></span>
+            </div>
+            
+            <% if(indirimMiktari > 0) { %>
+            <div class="flex justify-between text-blue-600 font-bold text-sm">
+                <span>🎫 İndirim Miktarı:</span>
+                <span>-₺<%= indirimMiktari %></span>
+            </div>
+            <% } %>
+
+            <div class="flex justify-between pt-3 border-t border-gray-200">
+                <span class="text-gray-800 font-black">Toplam Ödenecek:</span>
+                <span class="text-xl font-black text-blue-600">₺<%= toplamTutar %></span>
+            </div>
+        </div>
+
+        <p class="text-xs text-gray-400 mb-10 leading-relaxed italic">
+            * Rezervasyonunuz onaylandığında sistemimiz tarafından sms veya arama ile bilgilendirileceksiniz.
+        </p>
+
+        <div class="flex flex-col gap-3">
+            <a href="/" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-black transition shadow-lg shadow-blue-200">
+                Ana Sayfaya Dön
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

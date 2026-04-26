@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Web sitesinin mobil cihazlarda düzgün görünmesini sağlar -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAKU ROTA | Hayalinizdeki Tatil</title>
+
+    <!-- Tailwind CSS (Tasarım ve stil ayarları için internet üzerinden çekiyoruz) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Özel Font Ekleme (Google Fonts'tan Poppins fontu) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 scroll-smooth">
+
+    <%- include('partials/navbar') %>
+
+    <!-- 2. KARŞILAMA ALANI (Hero Section) -->
+    <!-- Not: Arka plan resmi için style özelliği içine görsel linki eklenebilir -->
+    <section
+        class="mt-16 relative bg-blue-900 text-white flex items-center justify-center h-[500px] md:h-[600px] bg-cover bg-center"
+        style="background-image: url('/assets/turkiye.png');">
+        <!-- Resmi koyulaştıran filtre (Yazıların okunması için) -->
+        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">Türkiye'yi Keşfetmeye <br> <span
+                    class="text-blue-400">Hazır Mısınız?</span></h1>
+            <p class="text-lg md:text-xl mb-10 text-gray-200">Ekranı Kaydırıp Başkalarının Eğlencesini İzleme Devri
+                Bitti.<br>Kendi Efsane Anılarını Bizimle Biriktir.</p>
+            <a href="#turlar"
+                class="bg-blue-500 text-white px-8 py-4 rounded-full text-lg font-bold hover:bg-blue-600 transition shadow-lg inline-block transform hover:-translate-y-1">
+                Turları İncele
+            </a>
+        </div>
+    </section>
+
+    <!-- 3. POPÜLER TURLAR BÖLÜMÜ -->
+    <section id="turlar" class="py-20 container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Popüler Turlarımız</h2>
+            <div class="h-1 w-20 bg-blue-600 mx-auto rounded"></div>
+            <p class="text-gray-500 mt-4">Müşterilerimizin en çok tercih ettiği rotaları keşfedin.</p>
+        </div>
+
+        <!-- Kartların Listelendiği Grid (Izgara) Yapısı -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <% if (turlar && turlar.length > 0) { %>
+                <% turlar.forEach(function(tur) { %>
+                <!-- Dinamik Tur Kartı -->
+                <a href="<%= tur.link %>" class="block bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-2xl transition duration-300 group cursor-pointer">
+                    <div class="h-56 bg-gray-200 overflow-hidden relative">
+                        <img src="<%= tur.resimUrl %>" alt="<%= tur.baslik %>" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <% if (tur.cokSatan) { %>
+                        <div class="absolute top-4 right-4 bg-white/90 px-3 py-1 rounded-full text-sm font-bold text-blue-500 shadow">
+                            Çok Satan
+                        </div>
+                        <% } %>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3 gap-4">
+                            <span class="flex items-center gap-1"><%= tur.sureVeKonsept %></span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-gray-800"><%= tur.baslik %></h3>
+                        <p class="text-gray-600 mb-6 text-sm line-clamp-2"><%= tur.kisaAciklama %></p>
+                        <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                            <div>
+                                <span class="text-xs text-gray-500 block">Kişi Başı</span>
+                                <span class="text-blue-600 font-extrabold text-xl"><%= tur.fiyat %></span>
+                            </div>
+                            <span class="bg-blue-50 text-blue-600 font-semibold px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition inline-block">İncele</span>
+                        </div>
+                    </div>
+                </a>
+                <% }); %>
+            <% } else { %>
+                <p class="text-gray-500 col-span-full text-center py-10">Henüz tur eklenmemiş. Lütfen daha sonra tekrar kontrol edin.</p>
+            <% } %>
+
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+
+</body>
+
+</html>

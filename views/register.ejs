@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol | MAKU ROTA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full m-4">
+        <!-- Logo / Back -->
+        <div class="text-center mb-8">
+            <a href="/" class="flex justify-center items-center gap-2 mb-4">
+                <img src="/assets/rota3.jpg" alt="Logo" class="h-10 w-auto">
+                <span class="text-2xl font-bold">MAKU ROTA</span>
+            </a>
+            <h2 class="text-2xl font-bold text-gray-800">Hesap Oluştur</h2>
+            <p class="text-gray-500 mt-2">Aramıza katılmak için formu doldurun.</p>
+        </div>
+
+        <!-- Hata veya Başarı Mesajı -->
+        <% if (locals.hata) { %>
+            <div class="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4 border border-red-200"><%= hata %></div>
+        <% } %>
+
+        <form action="/register" method="POST" class="space-y-4">
+            <div>
+                <label for="isim" class="block text-sm font-medium text-gray-700 mb-1">Ad Soyad</label>
+                <input type="text" id="isim" name="isim" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition">
+            </div>
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">E-posta Adresi</label>
+                <input type="email" id="email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition">
+            </div>
+            <div>
+                <label for="sifre" class="block text-sm font-medium text-gray-700 mb-1">Şifre</label>
+                <input type="password" id="sifre" name="sifre" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition">
+            </div>
+            <div>
+                <label for="referansKoduGirildi" class="block text-sm font-medium text-gray-700 mb-1">Referans Kodu <span class="text-gray-400 font-normal">(opsiyonel)</span></label>
+                <input type="text" id="referansKoduGirildi" name="referansKoduGirildi" 
+                    placeholder="MAKU-XXXX"
+                    class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition uppercase tracking-widest text-sm font-bold">
+                <p class="text-xs text-gray-400 mt-1">Bir arkadaşınızın referans kodu varsa girin, ilk rezervasyonnuzda bonus puan kazanın!</p>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition shadow-lg mt-4">
+                Kayıt Ol
+            </button>
+
+        </form>
+
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Zaten hesabınız var mı? <a href="/login" class="text-blue-600 font-bold hover:underline">Giriş Yapın</a>
+        </p>
+    </div>
+
+</body>
+</html>

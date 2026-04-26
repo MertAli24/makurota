@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tur Ekle / Düzenle | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-3xl font-bold"><%= islem == 'duzenle' ? 'Turu Düzenle' : 'Yeni Tur Ekle' %></h1>
+            <a href="/admin" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">Geri Dön</a>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-md">
+            <form action="<%= islem == 'duzenle' ? '/admin/tur-duzenle/' + tur._id : '/admin/tur-ekle' %>" method="POST" class="space-y-4">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tur Başlığı</label>
+                    <input type="text" name="baslik" value="<%= tur.baslik || '' %>" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kısa Açıklama</label>
+                    <textarea name="kisaAciklama" rows="3" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"><%= tur.kisaAciklama || '' %></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Fiyat (Örn: ₺1199)</label>
+                        <input type="text" name="fiyat" value="<%= tur.fiyat || '' %>" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Süre & Konsept</label>
+                        <input type="text" name="sureVeKonsept" value="<%= tur.sureVeKonsept || '⏱️ Günü Birlik | Kültür & Doğa' %>" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Resim URL (Link)</label>
+                    <input type="text" name="resimUrl" value="<%= tur.resimUrl || '' %>" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Sayfa Linki (Örn: fethiye)</label>
+                    <input type="text" name="link" value="<%= tur.link ? tur.link.replace('/Turlar/', '').replace('Turlar/', '') : '' %>" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Lütfen sadece kelime girin, Turlar/ otomatik eklenir.</p>
+                </div>
+
+                <div class="flex items-center gap-2 mt-4">
+                    <input type="checkbox" id="cokSatan" name="cokSatan" value="true" <%= tur.cokSatan ? 'checked' : '' %> class="w-4 h-4 text-blue-600">
+                    <label for="cokSatan" class="text-sm font-medium text-gray-700">"Çok Satan" Olarak İşaretle</label>
+                </div>
+
+                <hr class="my-6 border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Dinamik Tur Detayları</h3>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Genel Uzun Açıklama (Opsiyonel)</label>
+                    <textarea name="genelAciklama" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none"><%= tur.genelAciklama || '' %></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 mb-1">✅ Fiyata Dahil Olanlar (Her satıra bir tane)</label>
+                        <textarea name="dahilOlanlar" rows="4" placeholder="Ulaşım&#10;Kahvaltı&#10;Rehberlik" class="w-full px-4 py-2 border border-green-300 rounded focus:ring-2 focus:ring-green-500 outline-none"><%= tur.dahilOlanlar ? tur.dahilOlanlar.join('\n') : '' %></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-red-700 mb-1">❌ Fiyata Dahil Olmayanlar (Her satıra bir tane)</label>
+                        <textarea name="dahilOlmayanlar" rows="4" placeholder="Müze Girişleri&#10;Öğle Yemeği" class="w-full px-4 py-2 border border-red-300 rounded focus:ring-2 focus:ring-red-500 outline-none"><%= tur.dahilOlmayanlar ? tur.dahilOlmayanlar.join('\n') : '' %></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-6 border p-4 rounded-xl bg-gray-50">
+                    <h4 class="font-bold text-gray-800 mb-2 flex justify-between items-center">
+                        Planlı Tur Tarihleri (Zorunlu)
+                        <button type="button" onclick="yeniTarihEkle()" class="bg-green-100 text-green-700 px-3 py-1 rounded text-sm hover:bg-green-200 transition">+ Tarih Ekle</button>
+                    </h4>
+                    <p class="text-xs text-gray-500 mb-4">Müşterilerin seçebileceği sabit tarihleri buraya girin (Örn: 10 Nisan Pazar).</p>
+                    
+                    <div id="tarihKutusu" class="grid grid-cols-2 gap-3">
+                        <% if(tur.tarihler && tur.tarihler.length > 0) { %>
+                            <% tur.tarihler.forEach(function(t) { %>
+                                <div class="relative">
+                                    <input type="text" name="tarihler" value="<%= t %>" placeholder="Gün/Ay/Yıl veya Metin" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-green-500 outline-none">
+                                    <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow-md">X</button>
+                                </div>
+                            <% }); %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="mt-6 border p-4 rounded-xl bg-gray-50">
+                    <h4 class="font-bold text-gray-800 mb-2 flex justify-between items-center">
+                        Tur Programı Akışı (Timeline)
+                        <button type="button" onclick="yeniAdimEkle()" class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm hover:bg-blue-200 transition">+ Adım Ekle</button>
+                    </h4>
+                    <p class="text-xs text-gray-500 mb-4">Mola, hareket saatleri, gezi noktalarını sırasıyla ekleyin.</p>
+                    
+                    <div id="programKutusu">
+                        <% if(tur.program && tur.program.length > 0) { %>
+                            <% tur.program.forEach(function(adim, index) { %>
+                                <div class="border p-4 rounded bg-white flex flex-col gap-2 mt-3 relative shadow-sm border-gray-200">
+                                    <button type="button" onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-red-500 font-bold px-2 py-1 hover:bg-red-50 rounded">X</button>
+                                    <div class="flex gap-2">
+                                        <input type="text" name="programSaat" value="<%= adim.saat %>" placeholder="Saat (Örn: 08:30)" class="w-1/4 px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none font-medium text-blue-600">
+                                        <input type="text" name="programBaslik" value="<%= adim.baslik %>" placeholder="Başlık (Örn: Tekne Turu)" class="w-3/4 px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none font-bold text-gray-800">
+                                    </div>
+                                    <textarea name="programIcerik" placeholder="Adımın detayı..." rows="2" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none text-gray-600"><%= adim.icerik %></textarea>
+                                </div>
+                            <% }); %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded hover:bg-blue-700 transition shadow mt-8">
+                    <%= islem == 'duzenle' ? 'Turu Güncelle' : 'Turu Kaydet' %>
+                </button>
+
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function yeniTarihEkle() {
+            const kutu = document.getElementById('tarihKutusu');
+            const html = `
+            <div class="relative">
+                <input type="text" name="tarihler" placeholder="Örn: 10 Nisan Pazar" class="w-full px-4 py-2 border border-blue-200 rounded focus:ring-2 focus:ring-green-500 outline-none shadow-sm">
+                <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow-md hover:bg-red-600 transition">X</button>
+            </div>`;
+            kutu.insertAdjacentHTML('beforeend', html);
+        }
+
+        function yeniAdimEkle() {
+            const kutu = document.getElementById('programKutusu');
+            const html = `
+            <div class="border p-4 rounded bg-white flex flex-col gap-2 mt-3 relative shadow-sm border-blue-200">
+                <button type="button" onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-red-500 font-bold px-2 py-1 hover:bg-red-50 rounded">X</button>
+                <div class="flex gap-2">
+                    <input type="text" name="programSaat" placeholder="Saat (Örn: 08:30)" class="w-1/4 px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none font-medium text-blue-600">
+                    <input type="text" name="programBaslik" placeholder="Başlık (Örn: Tekne Turu)" class="w-3/4 px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none font-bold text-gray-800" required>
+                </div>
+                <textarea name="programIcerik" placeholder="Adımın detayı..." rows="2" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none text-gray-600"></textarea>
+            </div>`;
+            kutu.insertAdjacentHTML('beforeend', html);
+        }
+    </script>
+</body>
+</html>

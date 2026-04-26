@@ -1,0 +1,63 @@
+query ListAllTours @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public as it only retrieves publicly available tour information.") {
+  tours {
+    id
+    title
+    description
+    location
+    price
+    duration
+    startDate
+    endDate
+    imageUrl
+    difficultyLevel
+    guide {
+      displayName
+      expertise
+    }
+  }
+}
+
+query GetMyBookings @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users as it filters bookings by the authenticated user's ID.") {
+  bookings(where: { userId: { eq_expr: "auth.uid" } }) {
+    id
+    tour {
+      title
+      location
+      startDate
+    }
+    bookingDate
+    status
+    numberOfParticipants
+    totalPrice
+  }
+}
+
+mutation CreateReview($tourId: UUID!, $guideId: UUID!, $rating: Int!, $reviewText: String!, $imageUrls: [String!]) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users as it associates the review with the authenticated user's ID.") {
+  review_insert(
+    data: {
+      userId_expr: "auth.uid"
+      tourId: $tourId
+      guideId: $guideId
+      rating: $rating
+      reviewText: $reviewText
+      createdAt_expr: "request.time"
+      imageUrls: $imageUrls
+    }
+  ) {
+    id
+  }
+}
+
+mutation UpdateUserProfile($displayName: String, $photoUrl: String, $bio: String, $contactNumber: String) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users as it updates the authenticated user's profile.") {
+  user_update(
+    key: { id_expr: "auth.uid" }
+    data: {
+      displayName: $displayName
+      photoUrl: $photoUrl
+      bio: $bio
+      contactNumber: $contactNumber
+    }
+  ) {
+    id
+  }
+}

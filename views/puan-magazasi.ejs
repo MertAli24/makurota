@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puan Mağazası | MAKU ROTA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 scroll-smooth min-h-screen flex flex-col">
+
+    <%- include('partials/navbar') %>
+
+    <!-- İçerik -->
+    <main class="flex-grow container mx-auto px-3 md:px-4 py-6 md:py-12 max-w-6xl">
+        
+        <div class="flex flex-col md:flex-row gap-8 items-start">
+            
+            <!-- Sol Panel: Puan Durumu ve Kuponlar -->
+            <div class="w-full md:w-1/3 bg-white rounded-2xl shadow-lg border border-gray-100 p-5 md:p-8 md:sticky md:top-28">
+                <div class="text-center mb-6">
+                    <!-- Rütbe Rozeti -->
+                    <div class="<%= rutbe.bg %> border <%= rutbe.border %> rounded-2xl px-4 py-2 inline-flex items-center gap-2 mb-4 transition-all duration-300">
+                        <span id="rutbeEmoji" class="text-xl"><%= rutbe.emoji %></span>
+                        <span id="rutbeIsim" class="font-black <%= rutbe.renk %> text-lg transition-all duration-300"><%= rutbe.isim %></span>
+                    </div>
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-inner">
+                        <span class="text-2xl md:text-3xl">🌟</span>
+                    </div>
+                    <h2 class="text-gray-500 font-medium mb-1 text-xs md:text-sm">Kullanılabilir Bakiyeniz</h2>
+                    <div id="canliPuan" class="text-4xl md:text-5xl font-black text-blue-600 transition-transform duration-300"><%= user.puan %></div>
+                    <p class="text-[9px] md:text-[10px] text-gray-400 mt-2 italic">Her puan 30 gün geçerlidir.</p>
+                </div>
+
+                <!-- Rütbe Tablosu -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-5 border border-gray-100">
+                    <p class="text-[10px] md:text-xs font-bold text-gray-500 mb-3 uppercase tracking-wide">Rütbe Tablosu</p>
+                    <div class="space-y-2 text-[11px] md:text-xs">
+                        <div class="flex justify-between items-center px-1"><span class="font-bold text-gray-500">👤 Üye</span><span class="text-gray-400">0 - 899 <span class="bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded ml-1 text-[9px]">%5</span></span></div>
+                        <div class="flex justify-between items-center px-1"><span class="font-bold text-teal-600">🏕️ Gezgin</span><span class="text-gray-400">900 - 1.499 <span class="bg-teal-100 text-teal-600 px-1.5 py-0.5 rounded ml-1 text-[9px]">%7</span></span></div>
+                        <div class="flex justify-between items-center px-1"><span class="font-bold text-green-600">🦭 Kaşif</span><span class="text-gray-400">1.500 - 1.999 <span class="bg-green-100 text-green-600 px-1.5 py-0.5 rounded ml-1 text-[9px]">%9</span></span></div>
+                        <div class="flex justify-between items-center px-1"><span class="font-bold text-blue-600">⚓️ Seyyah</span><span class="text-gray-400">2.000 - 2.499 <span class="bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded ml-1 text-[9px]">%11</span></span></div>
+                        <div class="flex justify-between items-center px-1"><span class="font-bold text-purple-600">🌍 Elçi</span><span class="text-gray-400">2.500 - 5.499 <span class="bg-purple-100 text-purple-600 px-1.5 py-0.5 rounded ml-1 text-[9px]">%13</span></span></div>
+                        <div class="flex justify-between items-center px-1"><span class="font-bold text-yellow-500">👑 Kurucu</span><span class="text-gray-400">5.500+ <span class="bg-yellow-100 text-yellow-600 px-1.5 py-0.5 rounded ml-1 text-[9px]">%15</span></span></div>
+                    </div>
+                </div>
+                
+                <hr class="border-gray-100 my-4">
+                
+                <h3 class="text-base font-bold text-gray-800 mb-3 flex items-center gap-2">🎟️ Kuponlarım</h3>
+                <% if(user.kuponlar && user.kuponlar.length > 0) { %>
+                    <ul class="space-y-3">
+                    <% user.kuponlar.forEach(function(kupon) { %>
+                        <li class="bg-blue-50 border border-blue-100 rounded-xl p-3 relative overflow-hidden">
+                            <div class="text-xs text-blue-500 font-medium mb-1"><%= kupon.aciklama %></div>
+                            <div class="text-sm font-black text-blue-800 tracking-wider bg-white table px-3 py-1 rounded shadow-sm border border-blue-200">
+                                <%= kupon.kod %>
+                            </div>
+                            <div class="text-[10px] text-gray-400 mt-1 text-right">Tarih: <%= kupon.tarih.toLocaleDateString('tr-TR') %></div>
+                        </li>
+                    <% }); %>
+                    </ul>
+                <% } else { %>
+                    <div class="bg-gray-50 text-gray-400 text-xs text-center p-4 rounded-xl border border-dashed border-gray-200">
+                        Henüz kupon yok. Mağazadan satın alabilirsiniz.
+                    </div>
+                <% } %>
+
+                <hr class="border-gray-100 my-4">
+
+                <!-- Referans Kodu -->
+                <h3 class="text-base font-bold text-gray-800 mb-2 flex items-center gap-2">🔗 Referans Kodum</h3>
+                <p class="text-xs text-gray-400 mb-3">Arkadaşların bu kodu kullanarak kayıt olsun. İlk rezervasyonlarını onaylattığında <strong class="text-blue-600">+200 puan</strong> kazan, onlar da <strong class="text-green-600">+100 puan</strong> kazansın!</p>
+                <% if(user.referansKodu) { %>
+                    <div class="flex items-center gap-2">
+                        <div id="refKod" class="flex-1 text-center bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl px-4 py-2 font-black text-blue-700 tracking-widest text-sm">
+                            <%= user.referansKodu %>
+                        </div>
+                        <button onclick="copyRef()" class="bg-blue-600 text-white px-3 py-2 rounded-xl text-xs font-bold hover:bg-blue-700 transition flex-shrink-0">
+                            Kopyala
+                        </button>
+                    </div>
+                    <p id="copyMsg" class="text-xs text-green-500 mt-1 hidden text-center">✅ Kopyalandı!</p>
+                <% } else { %>
+                    <div class="text-xs text-gray-400 italic">Referans kodu oluşturuluyor...</div>
+                <% } %>
+
+                <hr class="border-gray-100 my-6">
+
+                <!-- Top 10 Listesi -->
+                <h3 class="text-base font-bold text-gray-800 mb-3 flex items-center gap-2">🏆 Top 10 (Sıralama)</h3>
+                <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100">
+                    <ul class="space-y-3">
+                        <% top10.forEach((topUser, index) => { %>
+                            <li class="flex items-center justify-between text-sm">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-5 h-5 flex items-center justify-center rounded-full <%= index < 3 ? 'bg-yellow-400 text-white' : 'bg-gray-200 text-gray-500' %> text-[10px] font-bold">
+                                        <%= index + 1 %>
+                                    </span>
+                                    <span class="font-medium text-gray-700"><%= topUser.isim %></span>
+                                </div>
+                                <% if (topUser._id.toString() === user._id.toString()) { %>
+                                    <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full font-bold">Siz</span>
+                                <% } %>
+                            </li>
+                        <% }); %>
+                    </ul>
+                </div>
+            </div>
+
+
+            <!-- Sağ Panel: Mağaza -->
+            <div class="w-full md:w-2/3 bg-white rounded-2xl shadow-lg border border-gray-100 p-5 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Puan Mağazası</h2>
+                <p class="text-sm md:text-base text-gray-500 mb-8">Puanlarınızı kullanarak harika indirimlerden yararlanın.</p>
+                
+                <% if(hata) { %>
+                    <div class="bg-red-50 text-red-600 px-4 py-3 rounded-lg border border-red-200 mb-6 font-medium">⚠️ <%= hata %></div>
+                <% } %>
+                <% if(basari) { %>
+                    <div class="bg-green-50 text-green-700 px-4 py-3 rounded-lg border border-green-200 mb-6 font-medium">✅ <%= basari %></div>
+                <% } %>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <% if(rewards && rewards.length > 0) { %>
+                        <% rewards.forEach(function(reward) { %>
+                        <div class="border border-gray-200 hover:border-blue-400 transition rounded-2xl p-5 md:p-6 flex flex-col justify-between group bg-white hover:shadow-xl relative overflow-hidden">
+                            <div class="absolute -right-6 -top-6 w-24 h-24 bg-blue-50 rounded-full -z-10 transition group-hover:scale-150"></div>
+                            <div class="relative z-10">
+                                <span class="bg-blue-100 text-blue-700 font-bold text-[10px] px-2 py-1 rounded uppercase tracking-wider mb-4 inline-block"><%= reward.baslik %></span>
+                                <div class="text-3xl md:text-4xl font-black text-gray-800 mb-1">₺<%= reward.indirimMiktari %></div>
+                                <h3 class="font-bold text-gray-500 border-b border-gray-100 pb-4 mb-4 text-sm md:text-base">İndirim Çeki</h3>
+                                <p class="text-xs md:text-sm text-gray-500 mb-6 font-medium"><%= reward.aciklama %></p>
+                            </div>
+                            <form action="/magaza/satin-al" method="POST" class="relative z-10">
+                                <input type="hidden" name="rewardId" value="<%= reward._id %>">
+                                <button type="submit" class="w-full bg-black text-white px-4 py-3 rounded-xl font-bold flex justify-between items-center group-hover:bg-blue-600 transition text-sm">
+                                    <span>Satın Al</span>
+                                    <span class="bg-white/20 px-2 py-1 rounded text-[10px]"><%= reward.puanBedeli %> Puan</span>
+                                </button>
+                            </form>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="col-span-full py-12 text-center text-gray-400 italic">Henüz satın alınabilir ödül bulunmuyor. Lütfen daha sonra tekrar kontrol edin.</div>
+                    <% } %>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+
+
+</body>
+<script>
+    function copyRef() {
+        const kod = document.getElementById('refKod').innerText.trim();
+        navigator.clipboard.writeText(kod).then(() => {
+            const msg = document.getElementById('copyMsg');
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 2000);
+        });
+    }
+
+    // --- ANLÜK RÜTBE & PUAN GÜNCELLEYİCİ --- //
+    const rutbeSirasi = ['Üye', 'Gezgin', 'Kaşif', 'Seyyah', 'Elçi', 'Kurucu'];
+    const rutbeEmoji  = { 'Üye': '👤', 'Gezgin': '🏕️', 'Kaşif': '🦭', 'Seyyah': '⚓️', 'Elçi': '🌍', 'Kurucu': '👑' };
+    const rutbeRenk   = { 'Üye': '#6b7280', 'Gezgin': '#0d9488', 'Kaşif': '#16a34a', 'Seyyah': '#2563eb', 'Elçi': '#9333ea', 'Kurucu': '#eab308' };
+
+    function canliGuncelle() {
+        fetch('/api/kullanici-durum')
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) return;
+                // Puan sayacını güncelle
+                const puanEl = document.getElementById('canliPuan');
+                if (puanEl && puanEl.innerText != data.puan) {
+                    puanEl.classList.add('scale-110');
+                    puanEl.innerText = data.puan;
+                    setTimeout(() => puanEl.classList.remove('scale-110'), 300);
+                }
+                // Rütbe rozetini güncelle
+                const rutbeIsimEl = document.getElementById('rutbeIsim');
+                const rutbeEmojiEl = document.getElementById('rutbeEmoji');
+                if (rutbeIsimEl && rutbeIsimEl.innerText !== data.rutbe.isim) {
+                    rutbeIsimEl.innerText = data.rutbe.isim;
+                    rutbeEmojiEl.innerText = rutbeEmoji[data.rutbe.isim] || data.rutbe.emoji;
+                    rutbeIsimEl.style.color = rutbeRenk[data.rutbe.isim] || '#6b7280';
+                }
+            })
+            .catch(err => {
+                console.error('❌ Canlı güncelleme hatası:', err);
+            });
+    }
+
+    setInterval(canliGuncelle, 5000);
+</script>
+</html>

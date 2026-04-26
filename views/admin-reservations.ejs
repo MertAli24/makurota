@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rezervasyon Yönetimi | MAKU ROTA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .stat-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <%- include('partials/admin-header', { activeTab: 'rezervasyonlar', pageSubtitle: 'Rezervasyonları görüntüleyin, onaylayın veya iptal edin.' }) %>
+
+        <!-- İstatistik Kartları -->
+        <%
+            const toplamRez = rezervasyonlar.length;
+            const bekleyenRez = rezervasyonlar.filter(r => r.durum === 'Beklemede').length;
+            const onayliRez = rezervasyonlar.filter(r => r.durum === 'Onaylandı').length;
+            const iptalRez = rezervasyonlar.filter(r => r.durum === 'İptal Edildi').length;
+            const toplamGelir = rezervasyonlar.filter(r => r.durum === 'Onaylandı').reduce((t, r) => t + (r.toplamTutar || 0), 0);
+        %>
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            <div class="stat-card bg-white rounded-xl p-5 shadow-sm border border-gray-100 col-span-1">
+                <div class="text-3xl font-black text-gray-800"><%= toplamRez %></div>
+                <div class="text-xs text-gray-400 font-medium mt-1 uppercase tracking-wide">Toplam</div>
+            </div>
+            <div class="stat-card bg-yellow-50 rounded-xl p-5 shadow-sm border border-yellow-100 col-span-1">
+                <div class="text-3xl font-black text-yellow-600"><%= bekleyenRez %></div>
+                <div class="text-xs text-yellow-500 font-medium mt-1 uppercase tracking-wide">⏳ Beklemede</div>
+            </div>
+            <div class="stat-card bg-green-50 rounded-xl p-5 shadow-sm border border-green-100 col-span-1">
+                <div class="text-3xl font-black text-green-600"><%= onayliRez %></div>
+                <div class="text-xs text-green-500 font-medium mt-1 uppercase tracking-wide">✅ Onaylandı</div>
+            </div>
+            <div class="stat-card bg-red-50 rounded-xl p-5 shadow-sm border border-red-100 col-span-1">
+                <div class="text-3xl font-black text-red-500"><%= iptalRez %></div>
+                <div class="text-xs text-red-400 font-medium mt-1 uppercase tracking-wide">❌ İptal</div>
+            </div>
+            <div class="stat-card bg-blue-50 rounded-xl p-5 shadow-sm border border-blue-100 col-span-2 lg:col-span-1">
+                <div class="text-2xl font-black text-blue-600">₺<%= toplamGelir.toLocaleString('tr-TR') %></div>
+                <div class="text-xs text-blue-400 font-medium mt-1 uppercase tracking-wide">💰 Onaylı Gelir</div>
+            </div>
+        </div>
+
+        <!-- Filtre Butonları -->
+        <div class="flex gap-2 mb-4 flex-wrap">
+            <button onclick="filterTable('all')" id="btn-all" class="filter-btn active-filter px-4 py-2 rounded-lg text-sm font-bold transition bg-blue-600 text-white shadow">Tümü (<%= toplamRez %>)</button>
+            <button onclick="filterTable('Beklemede')" id="btn-bek" class="filter-btn px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-yellow-700 border border-yellow-200 hover:bg-yellow-50">⏳ Beklemede (<%= bekleyenRez %>)</button>
+            <button onclick="filterTable('Onaylandı')" id="btn-ona" class="filter-btn px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-green-700 border border-green-200 hover:bg-green-50">✅ Onaylandı (<%= onayliRez %>)</button>
+            <button onclick="filterTable('İptal Edildi')" id="btn-ipa" class="filter-btn px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-red-600 border border-red-200 hover:bg-red-50">❌ İptal (<%= iptalRez %>)</button>
+        </div>
+
+        <!-- Tablo -->
+        <div class="bg-white rounded-xl shadow-sm overflow-x-auto border border-gray-100">
+            <table class="min-w-full divide-y divide-gray-100" id="rezTable">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                        <th class="px-5 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Müşteri</th>
+                        <th class="px-5 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">İletişim</th>
+                        <th class="px-5 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Tur Bilgisi</th>
+                        <th class="px-5 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Tarih & Kişi</th>
+                        <th class="px-5 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Ödeme</th>
+                        <th class="px-5 py-4 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Durum</th>
+                        <th class="px-5 py-4 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-50" id="rezBody">
+                    <% rezervasyonlar.forEach(function(rez) { %>
+                    <tr class="hover:bg-gray-50 transition rez-row" data-durum="<%= rez.durum %>">
+                        <!-- Müşteri -->
+                        <td class="px-5 py-4">
+                            <% if(rez.kullanici) { %>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-black text-sm flex-shrink-0">
+                                        <%= rez.kullanici.isim.charAt(0).toUpperCase() %>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-bold text-gray-900"><%= rez.kullanici.isim %></div>
+                                        <div class="text-xs text-gray-400"><%= rez.kullanici.email %></div>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <span class="text-xs text-gray-400 italic">Kullanıcı Silinmiş</span>
+                            <% } %>
+                        </td>
+                        <!-- İletişim -->
+                        <td class="px-5 py-4">
+                            <a href="tel:<%= rez.telefon %>" class="text-sm font-bold text-indigo-600 hover:underline flex items-center gap-1">
+                                📞 <%= rez.telefon %>
+                            </a>
+                        </td>
+                        <!-- Tur -->
+                        <td class="px-5 py-4">
+                            <div class="text-sm font-bold text-gray-800 max-w-[180px]"><%= rez.tur ? rez.tur.baslik : 'Tur Silinmiş' %></div>
+                            <% if(rez.tur && rez.tur.fiyat) { %>
+                                <div class="text-xs text-gray-400 mt-0.5">Birim: <%= rez.tur.fiyat %>₺</div>
+                            <% } %>
+                        </td>
+                        <!-- Tarih & Kişi -->
+                        <td class="px-5 py-4 whitespace-nowrap">
+                            <div class="text-sm font-bold text-gray-800">📅 <%= rez.tarih %></div>
+                            <div class="text-xs text-blue-600 font-bold bg-blue-50 inline-block px-2 py-0.5 rounded mt-1">👥 <%= rez.kisiSayisi %> Kişi</div>
+                        </td>
+                        <!-- Ödeme -->
+                        <td class="px-5 py-4 whitespace-nowrap">
+                            <% if(rez.indirimMiktari > 0) { %>
+                                <div class="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-100 inline-block mb-1">
+                                    🎫 <%= rez.indirimKodu %> <span class="text-red-400">-₺<%= rez.indirimMiktari %></span>
+                                </div>
+                                <div class="text-base font-black text-gray-900">₺<%= rez.toplamTutar %></div>
+                            <% } else { %>
+                                <div class="text-base font-black text-gray-900">₺<%= rez.toplamTutar %></div>
+                                <div class="text-xs text-gray-300 mt-0.5">İndirim yok</div>
+                            <% } %>
+                        </td>
+                        <!-- Durum -->
+                        <td class="px-5 py-4 whitespace-nowrap text-center">
+                            <% if(rez.durum === 'Beklemede') { %>
+                                <span class="px-3 py-1.5 inline-flex text-xs leading-5 font-bold rounded-full bg-yellow-100 text-yellow-800">⏳ Beklemede</span>
+                            <% } else if(rez.durum === 'Onaylandı') { %>
+                                <span class="px-3 py-1.5 inline-flex text-xs leading-5 font-bold rounded-full bg-green-100 text-green-800">✅ Onaylandı</span>
+                            <% } else { %>
+                                <span class="px-3 py-1.5 inline-flex text-xs leading-5 font-bold rounded-full bg-red-100 text-red-800">❌ İptal</span>
+                            <% } %>
+                        </td>
+                        <!-- İşlemler -->
+                        <td class="px-5 py-4 whitespace-nowrap text-center">
+                            <div class="flex flex-col gap-1.5 items-center min-w-[100px]">
+                                <% if(rez.durum !== 'Onaylandı') { %>
+                                    <form action="/admin/rezervasyon-durum/<%= rez._id %>" method="POST" class="w-full">
+                                        <input type="hidden" name="islem" value="onayla">
+                                        <button type="submit" class="w-full text-green-700 bg-green-100 hover:bg-green-600 hover:text-white px-3 py-1.5 rounded-lg transition font-bold text-xs">✅ Onayla</button>
+                                    </form>
+                                <% } %>
+                                <% if(rez.durum !== 'İptal Edildi') { %>
+                                    <form action="/admin/rezervasyon-durum/<%= rez._id %>" method="POST" class="w-full">
+                                        <input type="hidden" name="islem" value="iptal">
+                                        <button type="submit" class="w-full text-yellow-700 bg-yellow-100 hover:bg-yellow-600 hover:text-white px-3 py-1.5 rounded-lg transition font-bold text-xs">⏸ İptal Et</button>
+                                    </form>
+                                <% } %>
+                                <form action="/admin/rezervasyon-durum/<%= rez._id %>" method="POST" onsubmit="return confirm('Bu rezervasyonu kalıcı olarak silmek istediğine emin misin?');" class="w-full">
+                                    <input type="hidden" name="islem" value="sil">
+                                    <button type="submit" class="w-full text-red-600 bg-red-50 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-lg transition font-bold text-xs">🗑 Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }); %>
+                    <% if(rezervasyonlar.length === 0) { %>
+                        <tr>
+                            <td colspan="7" class="px-6 py-16 text-center">
+                                <div class="text-5xl mb-4">🏖️</div>
+                                <div class="text-gray-400 font-medium">Henüz hiç rezervasyon bulunmuyor.</div>
+                                <div class="text-gray-300 text-sm mt-1">Müşterileriniz bekleniyor!</div>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-xs text-gray-400 text-center mt-4">Toplam <strong><%= toplamRez %></strong> rezervasyon listeleniyor.</p>
+    </div>
+
+    <script>
+        function filterTable(durum) {
+            const rows = document.querySelectorAll('.rez-row');
+            rows.forEach(row => {
+                if (durum === 'all' || row.dataset.durum === durum) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

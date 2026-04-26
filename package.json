@@ -1,0 +1,21 @@
+{
+  "name": "makurota-backend",
+  "version": "1.0.0",
+  "description": "Node.js and MongoDB backend for MAKU ROTA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.3.1",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.3.3"
+  }
+}

@@ -1,0 +1,30 @@
+<!-- Admin Header & Navigation Partial -->
+<div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+    <div>
+        <h1 class="text-3xl font-bold flex items-center gap-3">
+            <img src="/assets/rota3.jpg" alt="Logo" class="h-8 w-auto rounded">
+            Admin Kontrol Paneli
+        </h1>
+        <p class="text-gray-500 mt-1 text-sm"><%= typeof pageSubtitle !== 'undefined' ? pageSubtitle : 'Sitenizin yönetim alanı.' %></p>
+    </div>
+    <div class="flex gap-3">
+        <a href="/" class="bg-white border border-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-100 transition shadow-sm font-medium text-sm flex items-center gap-2">
+            <span>←</span> Siteye Dön
+        </a>
+        <% if (typeof activeTab !== 'undefined' && activeTab === 'turlar') { %>
+            <a href="/admin/tur-ekle" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition shadow-sm font-medium text-sm flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Yeni Tur Ekle
+            </a>
+        <% } %>
+    </div>
+</div>
+
+<!-- Sekmeler -->
+<div class="flex border-b border-gray-200 mb-8 overflow-x-auto bg-white rounded-t-xl px-2 shadow-sm">
+    <a href="/admin" class="px-5 py-3 font-semibold transition whitespace-nowrap text-sm <%= typeof activeTab !== 'undefined' && activeTab === 'turlar' ? 'text-blue-600 border-b-2 border-blue-600 font-bold' : 'text-gray-500 hover:text-blue-600' %>">🌍 Turları Yönet</a>
+    <a href="/admin/kullanicilar" class="px-5 py-3 font-semibold transition whitespace-nowrap text-sm <%= typeof activeTab !== 'undefined' && activeTab === 'kullanicilar' ? 'text-blue-600 border-b-2 border-blue-600 font-bold' : 'text-gray-500 hover:text-blue-600' %>">👥 Kullanıcılar</a>
+    <a href="/admin/rezervasyonlar" class="px-5 py-3 font-semibold transition whitespace-nowrap text-sm <%= typeof activeTab !== 'undefined' && activeTab === 'rezervasyonlar' ? 'text-blue-600 border-b-2 border-blue-600 font-bold' : 'text-gray-500 hover:text-blue-600' %>">📝 Rezervasyonlar</a>
+    <a href="/admin/oduller" class="px-5 py-3 font-semibold transition whitespace-nowrap text-sm <%= typeof activeTab !== 'undefined' && activeTab === 'oduller' ? 'text-blue-600 border-b-2 border-blue-600 font-bold' : 'text-gray-500 hover:text-blue-600' %>">🎁 Ödüller</a>
+    <a href="/admin/kuponlar" class="px-5 py-3 font-semibold transition whitespace-nowrap text-sm <%= typeof activeTab !== 'undefined' && activeTab === 'kuponlar' ? 'text-blue-600 border-b-2 border-blue-600 font-bold' : 'text-gray-500 hover:text-blue-600' %>">🎫 Kuponlar</a>
+</div>

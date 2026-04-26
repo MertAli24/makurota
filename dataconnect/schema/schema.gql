@@ -1,0 +1,62 @@
+type User @table {
+  displayName: String!
+  email: String!
+  createdAt: Timestamp!
+  userType: String!
+  photoUrl: String
+  bio: String
+  contactNumber: String
+}
+
+type Guide @table {
+  user: User!
+  bio: String!
+  expertise: String!
+  contactInfo: String!
+  languagesSpoken: [String]
+  rating: Float
+}
+
+type Tour @table {
+  guide: Guide!
+  title: String!
+  description: String!
+  location: String!
+  price: Float!
+  duration: String!
+  capacity: Int!
+  startDate: Date!
+  endDate: Date!
+  createdAt: Timestamp!
+  imageUrl: String
+  itinerary: String
+  difficultyLevel: String
+}
+
+type Booking @table {
+  user: User!
+  tour: Tour!
+  bookingDate: Timestamp!
+  status: String!
+  numberOfParticipants: Int!
+  totalPrice: Float!
+  specialRequests: String
+}
+
+type Review @table {
+  user: User!
+  tour: Tour!
+  guide: Guide!
+  rating: Int!
+  reviewText: String!
+  createdAt: Timestamp!
+  imageUrls: [String]
+}
+
+type LoyaltyPoint @table {
+  user: User!
+  pointsEarned: Int!
+  transactionDate: Timestamp!
+  transactionType: String!
+  relatedBookingId: UUID
+}

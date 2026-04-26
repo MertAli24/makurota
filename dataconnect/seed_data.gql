@@ -1,0 +1,105 @@
+mutation CreateDemoData @transaction @auth(level: PUBLIC, insecureReason: "This is seed data and can be populated by anyone.") {
+  user1: user_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440000",
+    displayName: "Alice Wonderland",
+    email: "alice@example.com",
+    createdAt: "2023-01-01T10:00:00Z",
+    userType: "customer",
+    photoUrl: "https://example.com/alice.jpg",
+    bio: "An avid explorer looking for new adventures.",
+    contactNumber: "+1234567890"
+  })
+  user2: user_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440001",
+    displayName: "Bob The Builder",
+    email: "bob@example.com",
+    createdAt: "2023-01-02T11:00:00Z",
+    userType: "guide",
+    photoUrl: "https://example.com/bob.jpg",
+    bio: "Experienced guide in historical tours.",
+    contactNumber: "+1987654321"
+  })
+  user3: user_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440002",
+    displayName: "Charlie Chaplin",
+    email: "charlie@example.com",
+    createdAt: "2023-01-03T12:00:00Z",
+    userType: "customer"
+  })
+  guide1: guide_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440010",
+    userId: "550e8400-e29b-41d4-a716-446655440001",
+    bio: "Specializing in ancient history and cultural tours.",
+    expertise: "History, Culture, Trekking",
+    contactInfo: "guidebob@example.com",
+    languagesSpoken: ["English", "Spanish"],
+    rating: 4.8
+  })
+  tour1: tour_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440020",
+    guideId: "550e8400-e29b-41d4-a716-446655440010",
+    title: "Ancient Ruins Exploration",
+    description: "Explore the mysteries of ancient civilizations.",
+    location: "Historical City",
+    price: 150.00,
+    duration: "3 days",
+    capacity: 10,
+    startDate: "2023-03-10",
+    endDate: "2023-03-12",
+    createdAt: "2023-02-01T09:00:00Z",
+    imageUrl: "https://example.com/ruins.jpg",
+    itinerary: "Day 1: Arrival, Day 2: Exploration, Day 3: Departure",
+    difficultyLevel: "Moderate"
+  })
+  tour2: tour_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440021",
+    guideId: "550e8400-e29b-41d4-a716-446655440010",
+    title: "Mountain Trek Adventure",
+    description: "A challenging trek through scenic mountains.",
+    location: "Mountain Range",
+    price: 250.00,
+    duration: "5 days",
+    capacity: 8,
+    startDate: "2023-04-05",
+    endDate: "2023-04-09",
+    createdAt: "2023-02-10T10:00:00Z",
+    difficultyLevel: "Hard"
+  })
+  booking1: booking_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440030",
+    userId: "550e8400-e29b-41d4-a716-446655440000",
+    tourId: "550e8400-e29b-41d4-a716-446655440020",
+    bookingDate: "2023-02-15T14:30:00Z",
+    status: "Confirmed",
+    numberOfParticipants: 2,
+    totalPrice: 300.00,
+    specialRequests: "Vegetarian meals"
+  })
+  booking2: booking_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440031",
+    userId: "550e8400-e29b-41d4-a716-446655440002",
+    tourId: "550e8400-e29b-41d4-a716-446655440020",
+    bookingDate: "2023-02-16T10:00:00Z",
+    status: "Pending",
+    numberOfParticipants: 1,
+    totalPrice: 150.00
+  })
+  review1: review_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440040",
+    userId: "550e8400-e29b-41d4-a716-446655440000",
+    tourId: "550e8400-e29b-41d4-a716-446655440020",
+    guideId: "550e8400-e29b-41d4-a716-446655440010",
+    rating: 5,
+    reviewText: "Fantastic tour! The guide was very knowledgeable.",
+    createdAt: "2023-03-13T16:00:00Z",
+    imageUrls: ["https://example.com/review1_1.jpg", "https://example.com/review1_2.jpg"]
+  })
+  loyaltyPoint1: loyaltyPoint_insert(data: {
+    id: "550e8400-e29b-41d4-a716-446655440050",
+    userId: "550e8400-e29b-41d4-a716-446655440000",
+    pointsEarned: 300,
+    transactionDate: "2023-02-15T14:30:00Z",
+    transactionType: "Booking",
+    relatedBookingId: "550e8400-e29b-41d4-a716-446655440030"
+  })
+}
